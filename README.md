@@ -12,9 +12,9 @@
 
 ## 2. 硬件平台与关键模块
 
-- **目标器件**：Zynq-7000 `XC7Z020`
-  - `vivado_project/nano_gpt.xpr` 当前配置封装为 `xc7z020clg400-2`（ALINX AX7Z020）；
-  - `vivado_project/scripts/build_qkt8_100mhz_inprocess.tcl`、`vivado_project/constraints/` 与 `hls/README.md` 亦包含原签核平台 `xc7z020clg484-2`（Smart Zynq SP2 V1.2）的约束与构建配置。
+- **目标器件**：Zynq-7000 `XC7Z020`（统一目标封装为 **`xc7z020clg400-2`**，对应 ALINX AX7020）
+  - `vivado_project/nano_gpt.xpr` 与 `vivado_project/scripts/build_qkt8_100mhz_inprocess.tcl` 均已统一配置为 `xc7z020clg400-2`；
+  - `artifacts/*.rpt` 与 `vivado_project/constraints/uart_sp2_v12_pl.xdc` 保留了早期同芯片同速级参考平台（`xc7z020clg484-2`，Smart Zynq SP2 V1.2）的签核基准报告与板级引脚约束以供溯源；在 `clg400-2`（AX7020）上启用 PL UART 桥时需按实际外接 USB-TTL 引脚更新 XDC 约束。
 - **PL（100 MHz 时钟域）**：
   - 核心状态机与时分复用矩阵核：`vivado_project/rtl/hls_kernel_chain_axis_full_only_core_ffn64_qp16_pipe100_qkt8.v`
     - Q/K/V 与 Output Projection 16 路并行（`QKV16`）
@@ -93,5 +93,5 @@
 ## 6. 已知限制与说明
 
 - `hls/README.md` 记录了 Vitis Unified IDE 2025.2 在 Windows 下执行 HLS C 仿真时存在启动器（`loader` vs `loader.bat`）调用问题，当前 HLS Verilog 产物已直接保留在 `hls/generated/` 供 Vivado 引用。
-- `ps/src/main.c` 默认通过 PL UART 桥（`0x40000074`–`0x4000007C`）收发串口；若移植到无 PL UART 引脚连接、改用 PS MIO UART1 的开发板（如 AX7Z020），需在 PS 侧自行初始化并切换至 PS UART1 控制器。
+- `ps/src/main.c` 默认通过 PL UART 桥（`0x40000074`–`0x4000007C`）收发串口；在 ALINX AX7020（`xc7z020clg400-2`）上使用时，需在约束文件中将 `uart_rx` / `uart_tx` 绑定到外接 USB-TTL 对应的 PL 扩展 IO（若改用板载 PS MIO UART1，则需在 PS 侧自行初始化并切换至 PS UART1 控制器）。
 - 仓库部分 `.ps1`/`.tcl`/`.cmd` 脚本保留了原开发机工具安装路径（如 `F:\Vivado2025.2`、`D:\modelsim2020.4`），跨机使用前需按本机环境修改。

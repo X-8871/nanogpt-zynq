@@ -40,17 +40,14 @@ PC 串口输入
 | 项目 | 参数 |
 |---|---|
 | FPGA SoC | Zynq-7000 XC7Z020 |
-| Vivado 目标器件 | `xc7z020clg484-2` |
-| 当前适配板卡 | Smart Zynq SP2 V1.2 |
+| Vivado 目标器件 | `xc7z020clg400-2` |
+| 当前目标板卡 | ALINX AX7020（`xc7z020clg400-2`） |
 | PS CPU | 双核 ARM Cortex-A9 |
 | PL 时钟 | 100.000 MHz |
 | 时钟周期 | 10 ns |
 | Setup uncertainty | 0.750 ns |
-| UART 芯片 | 板载 FT2232H B 通道 |
-| 当前电脑串口 | COM11 |
-| UART 格式 | 115200 baud、8N1、无流控 |
-| PL UART RX / TX | M17 / L17 |
-| JTAG | FT2232H A 通道 |
+| UART 桥接 | PL UART 桥（`115200 baud`、8N1、无流控；历史 `uart_sp2_v12_pl.xdc` 的 `M17/L17` 引脚对应早期的 Smart Zynq SP2 `clg484-2` 参考板，移植到 `clg400-2` 需按实际扩展口修改管脚或改用 PS MIO UART1） |
+| 历史参考报告说明 | `artifacts/*.rpt` 保留了早期同芯片同速级（`xc7z020clg484-2`）签核基准报告，重建 `clg400-2` 比特流后请以本地 `build_qkt8_100mhz_inprocess.tcl` 输出报告为准 |
 
 ## 4. 模型结构
 

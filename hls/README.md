@@ -18,13 +18,13 @@
 3. 点 **Vitis → New HLS Component → Empty HLS Component**。
 4. 组件名分别为 `layernorm_hls`、`gelu_embed_hls`、`tiled_matmul_hls`、`mha_hls`。
 5. 在 **Source Files** 加入表中的设计 `.cpp`；在 **Test Bench Files** 加入表中的 `tb_*.cpp`；填写对应顶层函数。
-6. Hardware 搜索并选择 `xc7z020clg484-2`。
+6. Hardware 搜索并选择 `xc7z020clg400-2`。
 7. Settings 填 `10ns`，保持 `flow_target=vivado` 与 `package.output.format=ip_catalog`。
 8. 左侧依次点击 **C Simulation → Run**、**C Synthesis → Run**。综合后 Package 的 `ip_catalog` 输出可作为 Vivado IP Repository 导入。
 
 ## 已创建组件
 
-`layernorm_hls/` 已通过上述图形向导创建，已配置为 `xc7z020clg484-2`、10ns、IP Catalog。配置文件为 `layernorm_hls/hls_config.cfg`。
+`layernorm_hls/` 已通过上述图形向导创建，历史配置记录为 `xc7z020clg484-2`（与当前目标封装 `xc7z020clg400-2` 同属 `XC7Z020 -2` 芯片，重建组件时请选择 `xc7z020clg400-2`）、10ns、IP Catalog。配置文件为 `layernorm_hls/hls_config.cfg`。
 
 ## 当前 Vitis 安装问题
 

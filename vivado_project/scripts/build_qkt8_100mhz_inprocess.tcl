@@ -38,7 +38,7 @@ set_property top_auto_set false [get_filesets sources_1]
 set_property verilog_define {INT8_TILE_MODE FULL_ONLY_SYNTH} [get_filesets sources_1]
 update_compile_order -fileset sources_1
 
-synth_design -top system_wrapper -part xc7z020clg484-2 -resource_sharing off
+synth_design -top system_wrapper -part xc7z020clg400-2 -resource_sharing off
 file mkdir $candidate
 write_checkpoint -force "$candidate/system_synth.dcp"
 opt_design -directive Explore
