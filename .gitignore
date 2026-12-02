@@ -1,0 +1,106 @@
+# ==============================================================================
+# nanoGPT-Zynq (PS+PL INT8/Q30) .gitignore
+# ==============================================================================
+
+# --- Vivado / Vitis / HLS 编译产物与缓存 ---
+.Xil/
+**/.Xil/
+*.runs/
+*.cache/
+*.gen/
+*.hw/
+*.ip_user_files/
+*.sim/
+vivado_project/generated/
+vivado_project/nano_gpt.srcs/utils_1/imports/
+*.jou
+*.str
+*.log
+!validation/*.log
+*.dcp
+*.bit
+*.bin
+!reference/int8_alignment/hardware_params/*.bin
+!reference/ps_ddr_embedding_tables/*.bin
+*.hwh
+*.xsa
+*.bif
+*.ltx
+*.wdb
+*.pb
+*.elf
+*.elf.size
+*.o
+*.a
+*.out
+*.err
+*.tmp
+*.bak
+dfx_runtime.txt
+package_vivado_check.txt
+clockInfo.txt
+ip_upgrade.log
+
+# Vitis / HLS 工作区与临时工程状态（保留 hls/generated/ 中 Vivado 引用的生成 Verilog）
+vitis/hardware/
+vitis/workspace/
+vitis/workspace_vitis_*/
+vitis/.analytics/
+**/.metadata/
+hls/*/sol*/.autopilot/
+hls/*/sol*/sim/
+hls/*/.vitis_hls*
+
+# 报告默认忽略，保留 artifacts/ 下已签核报告
+*.rpt
+!artifacts/*.rpt
+
+# --- 大体积模型权重、数据集与阶段转储 ---
+*.pt
+*.pth
+*.ckpt
+*.npy
+*.npz
+*.raw
+*.onnx
+*.zip
+*.7z
+*.rar
+*.tar
+*.gz
+weights.bin
+**/weights_mem/
+**/ddr_image/
+**/stages/
+01_VSCode_Python/demo_outputs/
+python/nanoGPT/data/shakespeare_char/input.txt
+python/nanoGPT/data/shakespeare_char/train.bin
+python/nanoGPT/data/shakespeare_char/val.bin
+python/nanoGPT/out-shakespeare-char/*/int8_state_dict.pt
+python/nanoGPT/out-shakespeare-char/hello_world_*
+*_BACKUP_*/
+
+# --- Python & 上位机打包产物 ---
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.ipynb_checkpoints/
+.venv/
+venv/
+env/
+.env
+host_tools/nanogpt_uart_gui/build/
+host_tools/nanogpt_uart_gui/dist/
+*.exe
+
+# --- 编辑器 / 系统 / 本地工作流文件 ---
+.vscode/
+.idea/
+*.code-workspace
+.agents/
+.reasonix/
+.DS_Store
+Thumbs.db
+desktop.ini

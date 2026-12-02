@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NanoGPT Shakespeare Generator</title>
+<style>
+  :root {
+    --bg: #0f0f1a;
+    --panel: #1a1a2e;
+    --panel2: #16213e;
+    --border: #2a2a4a;
+    --accent: #e8a838;
+    --accent-dim: #b8862e;
+    --text: #e0e0e8;
+    --text-dim: #8888aa;
+    --green: #4ecca3;
+    --red: #e85d5d;
+    --radius: 12px;
+    --mono: "Cascadia Code","JetBrains Mono","Fira Code","Courier New",monospace;
+    --sans: -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    min-height: 100vh;
+    padding: 20px;
+  }
+  .container { max-width: 960px; margin: 0 auto; }
+
+  /* Header */
+  header {
+    text-align: center;
+    padding: 24px 0 20px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 24px;
+  }
+  header h1 {
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: var(--accent);
+    letter-spacing: 0.5px;
+  }
+  header p {
+    color: var(--text-dim);
+    font-size: 0.85rem;
+    margin-top: 6px;
+  }
+  .info-badges {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 12px;
+    flex-wrap: wrap;
+  }
+  .badge {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 4px 14px;
+    font-size: 0.75rem;
+    color: var(--text-dim);
+    font-family: var(--mono);
+  }
+  .badge b { color: var(--accent); }
+
+  /* Layout */
+  .grid {
+    display: grid;
+    grid-template-columns: 340px 1fr;
+    gap: 20px;
+  }
+  @media (max-width: 760px) {
+    .grid { grid-template-columns: 1fr; }
+  }
+
+  /* Panels */
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+  }
+  .panel h2 {
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-dim);
+    margin-bottom: 14px;
+  }
+
+  /* Controls */
+  label {
+    display: block;
+    font-size: 0.8rem;
+    color: var(--text-dim);
+    margin-bottom: 4px;
+  }
+  .control-group { margin-bottom: 16px; }
+  .control-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  input[type="range"] {
+    flex: 1;
+    accent-color: var(--accent);
+    height: 4px;
+  }
+  .val-display {
+    font-family: var(--mono);
+    font-size: 0.85rem;
+    color: var(--accent);
+    min-width: 48px;
+    text-align: right;
+  }
+  textarea, input[type="number"], input[type="text"] {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    padding: 10px 12px;
+    font-family: var(--mono);
+    font-size: 0.9rem;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  textarea:focus, input:focus {
+    border-color: var(--accent-dim);
+  }
+  textarea {
+    resize: vertical;
+    min-height: 100px;
+    line-height: 1.5;
+  }
+
+  /* Buttons */
+  .btn {
+    width: 100%;
+    padding: 12px;
+    border: none;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: var(--sans);
+  }
+  .btn-primary {
+    background: var(--accent);
+    color: var(--bg);
+  }
+  .btn-primary:hover { background: #f5b848; }
+  .btn-primary:disabled {
+    background: var(--accent-dim);
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  .btn-secondary {
+    background: var(--panel2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    margin-top: 8px;
+  }
+  .btn-secondary:hover { border-color: var(--accent-dim); }
+
+  /* Prompt presets */
+  .presets {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-top: 8px;
+  }
+  .preset-chip {
+    background: var(--panel2);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 3px 10px;
+    font-size: 0.72rem;
+    color: var(--text-dim);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .preset-chip:hover {
+    border-color: var(--accent-dim);
+    color: var(--accent);
+  }
+
+  /* Output */
+  .output-panel {
+    display: flex;
+    flex-direction: column;
+    min-height: 500px;
+  }
+  .output-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+  }
+  .output-toolbar h2 { margin: 0; }
+  .stat {
+    font-size: 0.75rem;
+    color: var(--text-dim);
+    font-family: var(--mono);
+  }
+  .stat b { color: var(--green); }
+  .output-box {
+    flex: 1;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px;
+    font-family: var(--mono);
+    font-size: 0.92rem;
+    line-height: 1.7;
+    white-space: pre-wrap;
+    word-break: break-word;
+    overflow-y: auto;
+    max-height: 600px;
+    position: relative;
+  }
+  .output-placeholder {
+    color: var(--text-dim);
+    font-style: italic;
+    text-align: center;
+    padding-top: 120px;
+  }
+  .cursor {
+    display: inline-block;
+    width: 8px;
+    height: 1.1em;
+    background: var(--accent);
+    vertical-align: text-bottom;
+    animation: blink 0.8s steps(2) infinite;
+  }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  /* Token tooltip */
+  .token-info {
+    margin-top: 10px;
+    font-size: 0.72rem;
+    color: var(--text-dim);
+    font-family: var(--mono);
+    max-height: 100px;
+    overflow-y: auto;
+  }
+  .token-chip {
+    display: inline-block;
+    background: var(--panel2);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 1px 6px;
+    margin: 2px;
+    font-size: 0.68rem;
+  }
+  .token-chip .tid { color: var(--accent); }
+  .token-chip .tchar { color: var(--text); }
+  .token-chip .tchar-space { color: var(--text-dim); font-style: italic; }
+
+  /* Vocab display */
+  .vocab-box {
+    margin-top: 12px;
+    padding: 10px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    color: var(--text-dim);
+    line-height: 1.8;
+    word-break: break-all;
+  }
+  .vocab-box .vchar {
+    display: inline-block;
+    background: var(--panel2);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    padding: 0 4px;
+    margin: 1px;
+    color: var(--text);
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>NanoGPT Shakespeare Generator</h1>
+    <p>10.65M param char-level GPT &middot; 6-layer / 6-head / 384-dim &middot; trained on Shakespeare</p>
+    <div class="info-badges" id="infoBadges">
+      <span class="badge">loading...</span>
+    </div>
+  </header>
+
+  <div class="grid">
+    <!-- Left: Controls -->
+    <div class="panel">
+      <h2>Prompt</h2>
+      <div class="control-group">
+        <textarea id="prompt" placeholder="Type your prompt here...">everything with a man</textarea>
+        <div class="presets">
+          <span class="preset-chip" data-p="ROMEO:">ROMEO:</span>
+          <span class="preset-chip" data-p="To be, or not to be">To be...</span>
+          <span class="preset-chip" data-p="KING RICHARD:">KING:</span>
+          <span class="preset-chip" data-p="everything with a man">everything...</span>
+          <span class="preset-chip" data-p="\n">[newline]</span>
+        </div>
+      </div>
+
+      <h2 style="margin-top:20px">Parameters</h2>
+
+      <div class="control-group">
+        <label>Temperature <span style="float:right;color:var(--text-dim)">creativity</span></label>
+        <div class="control-row">
+          <input type="range" id="temperature" min="0.1" max="2.0" step="0.05" value="0.8">
+          <span class="val-display" id="tempVal">0.80</span>
+        </div>
+      </div>
+
+      <div class="control-group">
+        <label>Top-K <span style="float:right;color:var(--text-dim)">candidates</span></label>
+        <div class="control-row">
+          <input type="range" id="topK" min="1" max="65" step="1" value="40">
+          <span class="val-display" id="topKVal">40</span>
+        </div>
+      </div>
+
+      <div class="control-group">
+        <label>Max Tokens <span style="float:right;color:var(--text-dim)">length</span></label>
+        <div class="control-row">
+          <input type="range" id="maxTokens" min="10" max="500" step="10" value="200">
+          <span class="val-display" id="maxTokVal">200</span>
+        </div>
+      </div>
+
+      <div class="control-group">
+        <label>Seed <span style="float:right;color:var(--text-dim)">reproducibility</span></label>
+        <input type="number" id="seed" value="1337" min="0" max="999999" style="width:100%">
+      </div>
+
+      <button class="btn btn-primary" id="generateBtn" onclick="doGenerate()">Generate</button>
+      <button class="btn btn-secondary" onclick="clearOutput()">Clear Output</button>
+    </div>
+
+    <!-- Right: Output -->
+    <div class="panel output-panel">
+      <div class="output-toolbar">
+        <h2>Generated Text</h2>
+        <span class="stat" id="genStat"></span>
+      </div>
+      <div class="output-box" id="output">
+        <div class="output-placeholder">Click "Generate" to see Shakespeare-style text<br>streamed in real-time from the model</div>
+      </div>
+      <div class="token-info" id="tokenInfo" style="display:none"></div>
+    </div>
+  </div>
+
+  <div class="panel" style="margin-top:20px">
+    <h2>Model Vocabulary (65 chars)</h2>
+    <div class="vocab-box" id="vocabBox">loading...</div>
+  </div>
+</div>
+
+<script>
+let generating = false;
+let aborted = false;
+
+// -- Slider live display --
+const tempSlider = document.getElementById('temperature');
+const topKSlider = document.getElementById('topK');
+const maxTokSlider = document.getElementById('maxTokens');
+tempSlider.oninput = () => document.getElementById('tempVal').textContent = parseFloat(tempSlider.value).toFixed(2);
+topKSlider.oninput = () => document.getElementById('topKVal').textContent = topKSlider.value;
+maxTokSlider.oninput = () => document.getElementById('maxTokVal').textContent = maxTokSlider.value;
+
+// -- Preset chips --
+document.querySelectorAll('.preset-chip').forEach(chip => {
+  chip.onclick = () => {
+    let p = chip.dataset.p;
+    if (p === '\\n') p = '\n';
+    document.getElementById('prompt').value = p;
+  };
+});
+
+// -- Load model info --
+async function loadInfo() {
+  try {
+    const res = await fetch('/api/info');
+    const d = await res.json();
+    const fmt = n => n >= 1e6 ? (n/1e6).toFixed(2)+'M' : n >= 1e3 ? (n/1e3).toFixed(1)+'K' : n;
+    const badges = [
+      `<span class="badge"><b>${fmt(d.num_params)}</b> params</span>`,
+      `<span class="badge">device: <b>${d.device}</b></span>`,
+      `<span class="badge">dtype: <b>${d.dtype}</b></span>`,
+      `<span class="badge">block: <b>${d.block_size}</b></span>`,
+      `<span class="badge">layers: <b>${d.n_layer}</b></span>`,
+      `<span class="badge">heads: <b>${d.n_head}</b></span>`,
+      `<span class="badge">embd: <b>${d.n_embd}</b></span>`,
+    ];
+    document.getElementById('infoBadges').innerHTML = badges.join('');
+  } catch(e) {
+    document.getElementById('infoBadges').innerHTML = '<span class="badge" style="color:var(--red)">failed to load info</span>';
+  }
+}
+loadInfo();
+
+// -- Load vocab --
+async function loadVocab() {
+  try {
+    const res = await fetch('/api/vocab');
+    const d = await res.json();
+    const html = d.chars.map(c => {
+      let display = c;
+      if (c === '\n') display = '\\n';
+      else if (c === ' ') display = 'space';
+      else if (c === '\t') display = '\\t';
+      return `<span class="vchar">${display}</span>`;
+    }).join('');
+    document.getElementById('vocabBox').innerHTML = html;
+  } catch(e) {
+    document.getElementById('vocabBox').textContent = 'failed to load vocab';
+  }
+}
+loadVocab();
+
+// -- Generate --
+async function doGenerate() {
+  if (generating) return;
+  generating = true;
+  aborted = false;
+  const btn = document.getElementById('generateBtn');
+  btn.disabled = true;
+  btn.textContent = 'Generating...';
+
+  const prompt = document.getElementById('prompt').value;
+  const temperature = parseFloat(tempSlider.value);
+  const top_k = parseInt(topKSlider.value);
+  const max_tokens = parseInt(maxTokSlider.value);
+  const seed = parseInt(document.getElementById('seed').value) || 1337;
+
+  const output = document.getElementById('output');
+  const tokenInfo = document.getElementById('tokenInfo');
+  output.innerHTML = '<span id="outText"></span><span class="cursor"></span>';
+  const outText = document.getElementById('outText');
+  tokenInfo.innerHTML = '';
+  tokenInfo.style.display = 'block';
+
+  const startTime = performance.now();
+  let tokenCount = 0;
+  let tokenChips = [];
+
+  try {
+    const res = await fetch('/api/generate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ prompt, temperature, top_k, max_tokens, seed })
+    });
+
+    const reader = res.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = '';
+    let fullText = '';
+
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+      const events = buffer.split('\n\n');
+      buffer = events.pop();
+
+      for (const evt of events) {
+        if (!evt.startsWith('data: ')) continue;
+        const data = JSON.parse(evt.slice(6));
+        if (data.done) {
+          // remove cursor
+          const cursor = output.querySelector('.cursor');
+          if (cursor) cursor.remove();
+          break;
+        }
+        const ch = data.char;
+        const tid = data.token_id;
+        fullText += ch;
+        tokenCount++;
+        outText.textContent = fullText;
+
+        // token chip
+        let charDisplay = ch;
+        if (ch === '\n') charDisplay = '\\n';
+        else if (ch === ' ') charDisplay = 'sp';
+        else if (ch === '\t') charDisplay = '\\t';
+        tokenChips.push(`<span class="token-chip"><span class="tid">${tid}</span>:<span class="tchar${ch===' '||ch==='\n'?'-space':''}">${charDisplay}</span></span>`);
+        if (tokenChips.length > 200) tokenChips.shift();
+        tokenInfo.innerHTML = tokenChips.join('');
+
+        // update stat
+        const elapsed = ((performance.now() - startTime) / 1000).toFixed(1);
+        const tps = (tokenCount / ((performance.now() - startTime) / 1000)).toFixed(1);
+        document.getElementById('genStat').innerHTML = `<b>${tokenCount}</b> tokens &middot; <b>${tps}</b> tok/s &middot; ${elapsed}s`;
+      }
+    }
+
+    // Final stat
+    const elapsed = ((performance.now() - startTime) / 1000).toFixed(1);
+    const tps = tokenCount > 0 ? (tokenCount / parseFloat(elapsed)).toFixed(1) : '0';
+    document.getElementById('genStat').innerHTML = `<b>${tokenCount}</b> tokens &middot; <b>${tps}</b> tok/s &middot; ${elapsed}s`;
+
+  } catch(e) {
+    output.innerHTML += `<span style="color:var(--red)">\n\nError: ${e.message}</span>`;
+  } finally {
+    generating = false;
+    btn.disabled = false;
+    btn.textContent = 'Generate';
+  }
+}
+
+function clearOutput() {
+  document.getElementById('output').innerHTML = '<div class="output-placeholder">Click "Generate" to see Shakespeare-style text<br>streamed in real-time from the model</div>';
+  document.getElementById('tokenInfo').innerHTML = '';
+  document.getElementById('tokenInfo').style.display = 'none';
+  document.getElementById('genStat').innerHTML = '';
+}
+
+// Enter key in prompt triggers generate
+document.getElementById('prompt').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
+    e.preventDefault();
+    doGenerate();
+  }
+});
+</script>
+</body>
+</html>

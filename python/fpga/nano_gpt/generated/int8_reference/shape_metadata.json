@@ -1,0 +1,481 @@
+{
+  "config": {
+    "format": "PTQ fake quant INT8 reference",
+    "primary_mode": "w8a8_fake_quant",
+    "weight_bits": 8,
+    "activation_bits": 8,
+    "accum_bits": 32,
+    "linear_weight_quant": "symmetric per-output-channel int8",
+    "embedding_weight_quant": "symmetric per-row int8",
+    "activation_quant": "symmetric per-tensor int8 calibrated from validation batches",
+    "layernorm": "fp32 in software reference",
+    "softmax": "fp32 in software reference",
+    "gelu": "fp32 in software reference",
+    "block_size": 256,
+    "vocab_size": 65,
+    "n_layer": 6,
+    "n_head": 6,
+    "n_embd": 384,
+    "activation_scales": {
+      "transformer.h.0.attn.c_attn": 0.03156657106294407,
+      "transformer.h.0.attn.c_proj": 0.02139954679594265,
+      "transformer.h.0.mlp.c_fc": 0.04795005753284364,
+      "transformer.h.0.mlp.c_proj": 0.09081485327773207,
+      "transformer.h.1.attn.c_attn": 0.08941554272268701,
+      "transformer.h.1.attn.c_proj": 0.016791672218502977,
+      "transformer.h.1.mlp.c_fc": 0.08711064706637164,
+      "transformer.h.1.mlp.c_proj": 0.07289013900156097,
+      "transformer.h.2.attn.c_attn": 0.09336153165561946,
+      "transformer.h.2.attn.c_proj": 0.02940697369613047,
+      "transformer.h.2.mlp.c_fc": 0.08440285780298429,
+      "transformer.h.2.mlp.c_proj": 0.05857965138953502,
+      "transformer.h.3.attn.c_attn": 0.0900205852478508,
+      "transformer.h.3.attn.c_proj": 0.02993183624087356,
+      "transformer.h.3.mlp.c_fc": 0.08556786484605684,
+      "transformer.h.3.mlp.c_proj": 0.059880275425948495,
+      "transformer.h.4.attn.c_attn": 0.08420745218832662,
+      "transformer.h.4.attn.c_proj": 0.0322961056326318,
+      "transformer.h.4.mlp.c_fc": 0.08497510744830755,
+      "transformer.h.4.mlp.c_proj": 0.06263220028614434,
+      "transformer.h.5.attn.c_attn": 0.07310217759740634,
+      "transformer.h.5.attn.c_proj": 0.029958970903411625,
+      "transformer.h.5.mlp.c_fc": 0.08609291887658788,
+      "transformer.h.5.mlp.c_proj": 0.07479633121039923,
+      "lm_head": 0.06887850423497478
+    }
+  },
+  "modules": {
+    "transformer.wte": {
+      "type": "embedding",
+      "mode": "w8a8_fake_quant",
+      "weight_shape": [
+        65,
+        384
+      ],
+      "weight_scale_granularity": "per_row",
+      "activation_scale": null,
+      "mem_file": "weights_mem/transformer_wte_weight_int8.mem",
+      "numel": 24960,
+      "shape": [
+        65,
+        384
+      ]
+    },
+    "transformer.wpe": {
+      "type": "embedding",
+      "mode": "w8a8_fake_quant",
+      "weight_shape": [
+        256,
+        384
+      ],
+      "weight_scale_granularity": "per_row",
+      "activation_scale": null,
+      "mem_file": "weights_mem/transformer_wpe_weight_int8.mem",
+      "numel": 98304,
+      "shape": [
+        256,
+        384
+      ]
+    },
+    "transformer.h.0.attn.c_attn": {
+      "type": "linear",
+      "mode": "w8a8_fake_quant",
+      "weight_shape": [
+        1152,
+        384
+      ],
+      "weight_scale_granularity": "per_output_channel",
+      "activation_scale": 0.031566571444272995,
+      "mem_file": "weights_mem/transformer_h_0_attn_c_attn_weight_int8.mem",
+      "numel": 442368,
+      "shape": [
+        1152,
+        384
+      ]
+    },
+    "transformer.h.0.attn.c_proj": {
+      "type": "linear",
+      "mode": "w8a8_fake_quant",
+      "weight_shape": [
+        384,
+        384
+      ],
+      "weight_scale_granularity": "per_output_channel",
+      "activation_scale": 0.021399546414613724,
+      "mem_file": "weights_mem/transformer_h_0_attn_c_proj_weight_int8.mem",
+      "numel": 147456,
+      "shape": [
+        384,
+        384
+      ]
+    },
+    "transformer.h.0.mlp.c_fc": {
+      "type": "linear",
+      "mode": "w8a8_fake_quant",
+      "weight_shape": [
+        1536,
+        384
+      ],
+      "weight_scale_granularity": "per_output_channel",
+      "activation_scale": 0.04795005917549133,
+      "mem_file": "weights_mem/transformer_h_0_mlp_c_fc_weight_int8.mem",
+      "numel": 589824,
+      "shape": [
+        1536,
+        384
+      ]
+    },
+    "transformer.h.0.mlp.c_proj": {
+      "type": "linear",
+      "mode": "w8a8_fake_quant",
+      "weight_shape": [
+        384,
+        1536
+      ],
+      "weight_scale_granularity": "per_output_channel",
+      "activation_scale": 0.09081485122442245,
+      "mem_file": "weights_mem/transformer_h_0_mlp_c_proj_weight_int8.mem",
+      "numel": 589824,
+      "shape": [
+        384,
+        1536
+      ]
+    },
+    "transformer.h.1.attn.c_attn": {
+      "type": "linear",
+      "mode": "w8a8_fake_quant",
+      "weight_shape": [
+        1152,
+        384
+      ],
+      "weight_scale_granularity": "per_output_channel",
+      "activation_scale": 0.089415542781353,
+      "mem_file": "weights_mem/transformer_h_1_attn_c_attn_weight_int8.mem",
+      "numel": 442368,
+      "shape": [
+        1152,
+        384
+      ]
+    },
+    "transformer.h.1.attn.c_proj": {
+      "type": "linear",
+      "mode": "w8a8_fake_quant",
+      "weight_shape": [
+        384,
+        384
+      ],
+      "weight_scale_granularity": "per_output_channel",
+      "activation_scale": 0.01679167151451111,
+      "mem_file": "weights_mem/transformer_h_1_attn_c_proj_weight_int8.mem",
+      "numel": 147456,
+      "shape": [
+        384,
+        384
+      ]
+    },
+    "transformer.h.1.mlp.c_fc": {
+      "type": "linear",
+      "mode": "w8a8_fake_quant",
+      "weight_shape": [
+        1536,
+        384
+      ],
+      "weight_scale_granularity": "per_output_channel",
+      "activation_scale": 0.08711064606904984,
+      "mem_file": "weights_mem/transformer_h_1_mlp_c_fc_weight_int8.mem",
+      "numel": 589824,
+      "shape": [
+        1536,
+        384
+      ]
+    },
+    "transformer.h.1.mlp.c_proj": {
+      "type": "linear",
+      "mode": "w8a8_fake_quant",
+      "weight_shape": [
+        384,
+        1536
+      ],
+      "weight_scale_granularity": "per_output_channel",
+      "activation_scale": 0.07289014011621475,
+      "mem_file": "weights_mem/transformer_h_1_mlp_c_proj_weight_int8.mem",
+      "numel": 589824,
+      "shape": [
+        384,
+        1536
+      ]
+    },
+    "transformer.h.2.attn.c_attn": {
+      "type": "linear",
+      "mode": "w8a8_fake_quant",
+      "weight_shape": [
+        1152,
+        384
+      ],
+      "weight_scale_granularity": "per_output_channel",
+      "activation_scale": 0.09336153417825699,
+      "mem_file": "weights_mem/transformer_h_2_attn_c_attn_weight_int8.mem",
+      "numel": 442368,
+      "shape": [
+        1152,
+        384
+      ]
+    },
+    "transformer.h.2.attn.c_proj": {
+      "type": "linear",
+      "mode": "w8a8_fake_quant",
+      "weight_shape": [
+        384,
+        384
+      ],
+      "weight_scale_granularity": "per_output_channel",
+      "activation_scale": 0.029406974092125893,
+      "mem_file": "weights_mem/transformer_h_2_attn_c_proj_weight_int8.mem",
+      "numel": 147456,
+      "shape": [
+        384,
+        384
+      ]
+    },
+    "transformer.h.2.mlp.c_fc": {
+      "type": "linear",
+      "mode": "w8a8_fake_quant",
+      "weight_shape": [
+        1536,
+        384
+      ],
+      "weight_scale_granularity": "per_output_channel",
+      "activation_scale": 0.08440285921096802,
+      "mem_file": "weights_mem/transformer_h_2_mlp_c_fc_weight_int8.mem",
+      "numel": 589824,
+      "shape": [
+        1536,
+        384
+      ]
+    },
+    "transformer.h.2.mlp.c_proj": {
+      "type": "linear",
+      "mode": "w8a8_fake_quant",
+      "weight_shape": [
+        384,
+        1536
+      ],
+      "weight_scale_granularity": "per_output_channel",
+      "activation_scale": 0.05857964977622032,
+      "mem_file": "weights_mem/transformer_h_2_mlp_c_proj_weight_int8.mem",
+      "numel": 589824,
+      "shape": [
+        384,
+        1536
+      ]
+    },
+    "transformer.h.3.attn.c_attn": {
+      "type": "linear",
+      "mode": "w8a8_fake_quant",
+      "weight_shape": [
+        1152,
+        384
+      ],
+      "weight_scale_granularity": "per_output_channel",
+      "activation_scale": 0.09002058207988739,
+      "mem_file": "weights_mem/transformer_h_3_attn_c_attn_weight_int8.mem",
+      "numel": 442368,
+      "shape": [
+        1152,
+        384
+      ]
+    },
+    "transformer.h.3.attn.c_proj": {
+      "type": "linear",
+      "mode": "w8a8_fake_quant",
+      "weight_shape": [
+        384,
+        384
+      ],
+      "weight_scale_granularity": "per_output_channel",
+      "activation_scale": 0.02993183583021164,
+      "mem_file": "weights_mem/transformer_h_3_attn_c_proj_weight_int8.mem",
+      "numel": 147456,
+      "shape": [
+        384,
+        384
+      ]
+    },
+    "transformer.h.3.mlp.c_fc": {
+      "type": "linear",
+      "mode": "w8a8_fake_quant",
+      "weight_shape": [
+        1536,
+        384
+      ],
+      "weight_scale_granularity": "per_output_channel",
+      "activation_scale": 0.08556786179542542,
+      "mem_file": "weights_mem/transformer_h_3_mlp_c_fc_weight_int8.mem",
+      "numel": 589824,
+      "shape": [
+        1536,
+        384
+      ]
+    },
+    "transformer.h.3.mlp.c_proj": {
+      "type": "linear",
+      "mode": "w8a8_fake_quant",
+      "weight_shape": [
+        384,
+        1536
+      ],
+      "weight_scale_granularity": "per_output_channel",
+      "activation_scale": 0.059880275279283524,
+      "mem_file": "weights_mem/transformer_h_3_mlp_c_proj_weight_int8.mem",
+      "numel": 589824,
+      "shape": [
+        384,
+        1536
+      ]
+    },
+    "transformer.h.4.attn.c_attn": {
+      "type": "linear",
+      "mode": "w8a8_fake_quant",
+      "weight_shape": [
+        1152,
+        384
+      ],
+      "weight_scale_granularity": "per_output_channel",
+      "activation_scale": 0.0842074528336525,
+      "mem_file": "weights_mem/transformer_h_4_attn_c_attn_weight_int8.mem",
+      "numel": 442368,
+      "shape": [
+        1152,
+        384
+      ]
+    },
+    "transformer.h.4.attn.c_proj": {
+      "type": "linear",
+      "mode": "w8a8_fake_quant",
+      "weight_shape": [
+        384,
+        384
+      ],
+      "weight_scale_granularity": "per_output_channel",
+      "activation_scale": 0.03229610621929169,
+      "mem_file": "weights_mem/transformer_h_4_attn_c_proj_weight_int8.mem",
+      "numel": 147456,
+      "shape": [
+        384,
+        384
+      ]
+    },
+    "transformer.h.4.mlp.c_fc": {
+      "type": "linear",
+      "mode": "w8a8_fake_quant",
+      "weight_shape": [
+        1536,
+        384
+      ],
+      "weight_scale_granularity": "per_output_channel",
+      "activation_scale": 0.08497510850429535,
+      "mem_file": "weights_mem/transformer_h_4_mlp_c_fc_weight_int8.mem",
+      "numel": 589824,
+      "shape": [
+        1536,
+        384
+      ]
+    },
+    "transformer.h.4.mlp.c_proj": {
+      "type": "linear",
+      "mode": "w8a8_fake_quant",
+      "weight_shape": [
+        384,
+        1536
+      ],
+      "weight_scale_granularity": "per_output_channel",
+      "activation_scale": 0.06263220310211182,
+      "mem_file": "weights_mem/transformer_h_4_mlp_c_proj_weight_int8.mem",
+      "numel": 589824,
+      "shape": [
+        384,
+        1536
+      ]
+    },
+    "transformer.h.5.attn.c_attn": {
+      "type": "linear",
+      "mode": "w8a8_fake_quant",
+      "weight_shape": [
+        1152,
+        384
+      ],
+      "weight_scale_granularity": "per_output_channel",
+      "activation_scale": 0.07310217618942261,
+      "mem_file": "weights_mem/transformer_h_5_attn_c_attn_weight_int8.mem",
+      "numel": 442368,
+      "shape": [
+        1152,
+        384
+      ]
+    },
+    "transformer.h.5.attn.c_proj": {
+      "type": "linear",
+      "mode": "w8a8_fake_quant",
+      "weight_shape": [
+        384,
+        384
+      ],
+      "weight_scale_granularity": "per_output_channel",
+      "activation_scale": 0.029958970844745636,
+      "mem_file": "weights_mem/transformer_h_5_attn_c_proj_weight_int8.mem",
+      "numel": 147456,
+      "shape": [
+        384,
+        384
+      ]
+    },
+    "transformer.h.5.mlp.c_fc": {
+      "type": "linear",
+      "mode": "w8a8_fake_quant",
+      "weight_shape": [
+        1536,
+        384
+      ],
+      "weight_scale_granularity": "per_output_channel",
+      "activation_scale": 0.08609291911125183,
+      "mem_file": "weights_mem/transformer_h_5_mlp_c_fc_weight_int8.mem",
+      "numel": 589824,
+      "shape": [
+        1536,
+        384
+      ]
+    },
+    "transformer.h.5.mlp.c_proj": {
+      "type": "linear",
+      "mode": "w8a8_fake_quant",
+      "weight_shape": [
+        384,
+        1536
+      ],
+      "weight_scale_granularity": "per_output_channel",
+      "activation_scale": 0.07479633390903473,
+      "mem_file": "weights_mem/transformer_h_5_mlp_c_proj_weight_int8.mem",
+      "numel": 589824,
+      "shape": [
+        384,
+        1536
+      ]
+    },
+    "lm_head": {
+      "type": "linear",
+      "mode": "w8a8_fake_quant",
+      "weight_shape": [
+        65,
+        384
+      ],
+      "weight_scale_granularity": "per_output_channel",
+      "activation_scale": 0.06887850165367126,
+      "mem_file": "weights_mem/lm_head_weight_int8.mem",
+      "numel": 24960,
+      "shape": [
+        65,
+        384
+      ]
+    }
+  }
+}

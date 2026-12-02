@@ -1,0 +1,20 @@
+{
+  "transformer.wte": {
+    "qweight_shape": [
+      65,
+      384
+    ],
+    "qweight_sha256": "e87368469942b346deed3ba406300469627467c2ad8bdbe003c2d936b6e269bb",
+    "scale_q30_count": 65,
+    "scale_q30_sha256": "7db262c6a1ed306e71ad821a13a63d2f190c446ebca3597817c6c1180f4ae8ac"
+  },
+  "transformer.wpe": {
+    "qweight_shape": [
+      256,
+      384
+    ],
+    "qweight_sha256": "5523bf122c6623113761bf5ccbefc0e1fe21172f83be7f70b096ab75c5abe2c4",
+    "scale_q30_count": 256,
+    "scale_q30_sha256": "47f72d47e943b1d4ba631882ea918122fae1ac19d06a73b574769e13a6d82392"
+  }
+}
