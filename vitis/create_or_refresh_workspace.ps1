@@ -1,13 +1,24 @@
-$ErrorActionPreference = "Stop"
+﻿$ErrorActionPreference = "Stop"
 
 $root = Resolve-Path "$PSScriptRoot\.."
-$vivado = "F:\Vivado2025.2\2025.2\Vivado\bin\vivado.bat"
+$vivado = $null
+if (-not [string]::IsNullOrWhiteSpace($env:VIVADO_BAT)) {
+    $vivado = $env:VIVADO_BAT
+} elseif (-not [string]::IsNullOrWhiteSpace($env:XILINX_VIVADO)) {
+    $vivado = Join-Path $env:XILINX_VIVADO "bin\vivado.bat"
+} else {
+    $vivadoOnPath = Get-Command "vivado.bat" -ErrorAction SilentlyContinue
+    $vivado = if ($vivadoOnPath) { $vivadoOnPath.Source } else { "F:\Vivado2025.2\2025.2\Vivado\bin\vivado.bat" }
+}
+if (-not (Test-Path -LiteralPath $vivado)) {
+    throw "未找到 vivado.bat ($vivado)，请设置环境变量 VIVADO_BAT 或 XILINX_VIVADO。"
+}
 $xsct = Join-Path $PSScriptRoot "run_xsct_with_env.cmd"
-$xpr = Join-Path $root "fpga\nano_gpt\nano_gpt.xpr"
+$xpr = Join-Path $root "vivado_project\nano_gpt.xpr"
 $xsa = Join-Path $PSScriptRoot "hardware\nanogpt_qkt8_100mhz.xsa"
 $workspace = Join-Path $PSScriptRoot "workspace"
 $sources = Join-Path $PSScriptRoot "workspace_sources\ps_mailbox_runner\src"
-$psSource = Join-Path $root "fpga\nano_gpt\baremetal\ps_mailbox_runner\src"
+$psSource = Join-Path $root "ps\src"
 
 New-Item -ItemType Directory -Force (Split-Path $xsa), $workspace, $sources | Out-Null
 
@@ -29,7 +40,9 @@ Copy-Item (Join-Path $psSource "lscript.ld") $sources -Force
 Copy-Item (Join-Path $root "reference\int8_alignment\hardware_params\ps_bittrue_params.h") $sources -Force
 
 Write-Host "[3/3] Creating Vitis standalone platform..."
-$env:PATH = "F:\Vivado2025.2\2025.2\Vitis\gnuwin\bin;F:\Vivado2025.2\2025.2\gnu\aarch32\nt\gcc-arm-none-eabi\bin;$env:PATH"
+$vivadoRoot = Split-Path (Split-Path $vivado -Parent) -Parent
+$vitisRoot = if (-not [string]::IsNullOrWhiteSpace($env:XILINX_VITIS)) { $env:XILINX_VITIS } else { Join-Path (Split-Path $vivadoRoot -Parent) "Vitis" }
+$env:PATH = "$(Join-Path $vitisRoot 'gnuwin\bin');$(Join-Path $vitisRoot 'gnu\aarch32\nt\gcc-arm-none-eabi\bin');$(Join-Path $vivadoRoot 'gnu\aarch32\nt\gcc-arm-none-eabi\bin');$env:PATH"
 $xsctLog = Join-Path $PSScriptRoot "create_platform.log"
 $xsctErr = Join-Path $PSScriptRoot "create_platform.err"
 Remove-Item $xsctLog, $xsctErr -Force -ErrorAction SilentlyContinue
@@ -81,7 +94,11 @@ foreach ($configuration in @("debug", "release")) {
 }
 # Vitis Classic runs this post-step in a managed Windows environment. Prefixing
 # the absolute tool path with cmd.exe /c avoids both PATH isolation and "F:" parsing.
-$sizeCommand = 'cmd.exe /c F:/Vivado2025.2/2025.2/gnu/aarch32/nt/gcc-arm-none-eabi/bin/arm-none-eabi-size.exe'
+$armSizeExe = Join-Path $vitisRoot "gnu\aarch32\nt\gcc-arm-none-eabi\bin\arm-none-eabi-size.exe"
+if (-not (Test-Path -LiteralPath $armSizeExe)) {
+    $armSizeExe = Join-Path $vivadoRoot "gnu\aarch32\nt\gcc-arm-none-eabi\bin\arm-none-eabi-size.exe"
+}
+$sizeCommand = 'cmd.exe /c ' + ($armSizeExe -replace '\\', '/')
 $projectText = $projectText -replace '(<tool)(?![^>]* command=)([^>]+superClass="xilinx\.gnu\.armv7\.size\.(?:debug|release)"[^>]*/>)', ('$1 command="' + $sizeCommand + '"$2')
 $projectText = $projectText -replace '(<tool)(?![^>]* commandLinePattern=)([^>]+superClass="xilinx\.gnu\.armv7\.size\.(?:debug|release)"[^>]*/>)', ('$1 commandLinePattern="${COMMAND} ${FLAGS} ${INPUTS} &gt; ${OUTPUT}"$2')
 Set-Content -LiteralPath $cproject -Value $projectText -Encoding UTF8

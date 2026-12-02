@@ -25,6 +25,16 @@
   - HLS 算子源码与封装：`hls/source/`（`layernorm_kernel`、`gelu_embed_kernel`、`tiled_matmul`、`mha_kernel`）及对应的 Verilog 封装（`vivado_project/rtl/*_hls_wrapper.v`）
   - PL 串口桥：`vivado_project/rtl/pl_uart_ps_bridge.v`（115200 baud, 8N1）
   - Block Design：`vivado_project/nano_gpt.srcs/sources_1/bd/system/system.bd`（Zynq7 PS、AXI DMA、SmartConnect、PL 加速核）
+
+### 手写 RTL 与 HLS 算子模块边界
+
+| 模块 / 文件 | 实现方式 | 职责说明 |
+|---|---|---|
+| `hls_kernel_chain_axis_full_only_core_ffn64_qp16_pipe100_qkt8.v` | 手写 / 定点化改造 RTL | 全模型核心控制 FSM、QKV16 / QKT8 / FFN64 时分复用乘加核、DDR 增量 KV Cache 访存与 Q30 重量化流水线 |
+| `hls_kernel_chain_axis_top.v`、`hls_kernel_chain_axis_wrapper.v` | 手写 RTL | AXI-Lite 寄存器译码、AXI4-Master 读写调度与顶层信号互联 |
+| `pl_uart_ps_bridge.v` | 手写 RTL | 115200 baud 8N1 串口收发状态机与 AXI-Lite 状态/数据寄存器桥 |
+| `lm_head_rom_const.svh` | 脚本生成 SV 常量头文件 | LM Head 权重片上 ROM 映射 |
+| `hls/source/{layernorm,gelu_embed,tiled_matmul,mha}_kernel` | Vitis HLS C++ IP | 早期算子原型与独立子核，生成 RTL 位于 `hls/generated/` 并通过 `*_hls_wrapper.v` 接入工程供参考/对比 |
 - **PS（ARM Cortex-A9 裸机）**：
   - `ps/src/main.c`、`startup.S`、`lscript.ld`：字符级编解码、DDR 参数与 Cache 调度、AXI-Lite 控制寄存器配置、状态轮询与串口控制台交互。
 - **Python 量化与参考工具**：

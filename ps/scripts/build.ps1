@@ -1,14 +1,29 @@
-$ErrorActionPreference = "Stop"
+﻿$ErrorActionPreference = "Stop"
 
 $proj = Resolve-Path "$PSScriptRoot\.."
 $packageRoot = Resolve-Path "$proj\..\..\..\.."
 $src = Join-Path $proj "src"
 $build = Join-Path $proj "build"
 $paramsDir = Join-Path $packageRoot "reference\int8_alignment\hardware_params"
-$gccDir = "F:\Vivado2025.2\2025.2\Vitis\gnu\aarch32\nt\gcc-arm-none-eabi\bin"
+$gccDir = $null
+if (-not [string]::IsNullOrWhiteSpace($env:VITIS_ARM_GCC_DIR)) {
+    $gccDir = $env:VITIS_ARM_GCC_DIR
+} elseif (-not [string]::IsNullOrWhiteSpace($env:XILINX_VITIS)) {
+    $gccDir = Join-Path $env:XILINX_VITIS "gnu\aarch32\nt\gcc-arm-none-eabi\bin"
+} else {
+    $gccOnPath = Get-Command "arm-none-eabi-gcc.exe" -ErrorAction SilentlyContinue
+    if ($gccOnPath) {
+        $gccDir = Split-Path $gccOnPath.Source -Parent
+    } else {
+        $gccDir = "F:\Vivado2025.2\2025.2\Vitis\gnu\aarch32\nt\gcc-arm-none-eabi\bin"
+    }
+}
 $gcc = Join-Path $gccDir "arm-none-eabi-gcc.exe"
 $objdump = Join-Path $gccDir "arm-none-eabi-objdump.exe"
 $size = Join-Path $gccDir "arm-none-eabi-size.exe"
+if (-not (Test-Path -LiteralPath $gcc)) {
+    throw "未找到 arm-none-eabi-gcc.exe ($gcc)，请设置环境变量 VITIS_ARM_GCC_DIR 或 XILINX_VITIS，或将交叉编译器加入 PATH。"
+}
 
 New-Item -ItemType Directory -Force $build | Out-Null
 

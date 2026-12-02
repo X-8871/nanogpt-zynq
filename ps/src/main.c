@@ -93,6 +93,7 @@
 #define MAILBOX_TOKEN_WORD_BASE 0x100u
 #define MAILBOX_CHAR_WORD_BASE  0x240u
 #define POLL_LIMIT         10000000u
+#define UART_POLL_LIMIT    5000000u
 #define START_GUARD_CYCLES 1000u
 #define POLL_BACKOFF_CYCLES 1000u
 #define MAGIC              0x4E475054u
@@ -141,17 +142,30 @@ static void profile_stage(uint32_t layer, uint32_t stage, uint64_t started)
                   (uint32_t)(global_timer_read() - started));
 }
 
-static void uart_init(void)
+static int uart_init(void)
 {
+    uint32_t i;
+
     wr32(PL_BASE + REG_UART_STATUS, 1u);
     barrier();
-    while ((rd32(PL_BASE + REG_UART_STATUS) & 0xff000000u) != UART_STATUS_SIGNATURE) {}
+    for (i = 0u; i < UART_POLL_LIMIT; ++i) {
+        if ((rd32(PL_BASE + REG_UART_STATUS) & 0xff000000u) == UART_STATUS_SIGNATURE) {
+            return 0;
+        }
+    }
+    return -1;
 }
 
 static void uart_putc(char c)
 {
-    while ((rd32(PL_BASE + REG_UART_STATUS) & UART_STATUS_TX_READY) == 0u) {}
-    wr32(PL_BASE + REG_UART_TX_DATA, (uint32_t)(uint8_t)c);
+    uint32_t i;
+
+    for (i = 0u; i < UART_POLL_LIMIT; ++i) {
+        if ((rd32(PL_BASE + REG_UART_STATUS) & UART_STATUS_TX_READY) != 0u) {
+            wr32(PL_BASE + REG_UART_TX_DATA, (uint32_t)(uint8_t)c);
+            return;
+        }
+    }
 }
 
 static char uart_getc(void)
@@ -722,7 +736,11 @@ static void uart_console(void)
     uint32_t prompt_start;
     uint32_t requested_tokens;
 
-    uart_init();
+    if (uart_init() != 0) {
+        mailbox_write(1, 0xdead0001u);
+        barrier();
+        return;
+    }
     g_uart_console = 1u;
     uart_puts("nanoGPT Zynq UART ready\n> ");
     for (;;) {
@@ -800,7 +818,12 @@ int main(void)
                   (uint32_t)(global_timer_read() - guard_started));
 
     /* UART-console boot is selected by a cleared mailbox word 2. */
-    if (n == 0u) uart_console();
+    if (n == 0u) {
+        uart_console();
+        barrier();
+        __asm__ volatile ("bkpt #0");
+        for (;;) {}
+    }
 
     mailbox_write(0, MAGIC);
     mailbox_write(1, 0x100u);

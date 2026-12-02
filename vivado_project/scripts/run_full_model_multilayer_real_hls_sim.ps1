@@ -1,4 +1,4 @@
-param(
+﻿param(
     [int]$MaxLayers = 2,
     [switch]$FastFinalOnly,
     [switch]$EnableLmHead,
@@ -27,13 +27,32 @@ if ($MaxLayers -lt 1 -or $MaxLayers -gt 6) {
 $fpga = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
 $repo = (Resolve-Path (Join-Path $fpga "..")).Path
 $hlsGenerated = Join-Path $repo "hls\generated"
-$modelsim = "D:\modelsim2020.4\win64"
+$modelsim = $null
+if (-not [string]::IsNullOrWhiteSpace($env:MODELSIM_BIN)) {
+    $modelsim = $env:MODELSIM_BIN
+} elseif (-not [string]::IsNullOrWhiteSpace($env:MODELSIM_HOME)) {
+    $modelsim = Join-Path $env:MODELSIM_HOME "win64"
+} else {
+    $vsimOnPath = Get-Command "vsim.exe" -ErrorAction SilentlyContinue
+    if ($vsimOnPath) {
+        $modelsim = Split-Path $vsimOnPath.Source -Parent
+    } else {
+        $modelsim = "D:\modelsim2020.4\win64"
+    }
+}
 $vlib = Join-Path $modelsim "vlib.exe"
 $vlog = Join-Path $modelsim "vlog.exe"
 $vsim = Join-Path $modelsim "vsim.exe"
+if (-not (Test-Path -LiteralPath $vsim)) {
+    throw "未找到 ModelSim vsim.exe ($vsim)，请设置环境变量 MODELSIM_BIN 或 MODELSIM_HOME，或将 ModelSim 加入 PATH。"
+}
 $env:PATH = "$modelsim;" + $env:PATH
-$env:MGLS_LICENSE_FILE = "D:\modelsim2020.4\LICENSE.TXT"
-$env:LM_LICENSE_FILE = "D:\modelsim2020.4\LICENSE.TXT"
+if ([string]::IsNullOrWhiteSpace($env:MGLS_LICENSE_FILE) -and (Test-Path "D:\modelsim2020.4\LICENSE.TXT")) {
+    $env:MGLS_LICENSE_FILE = "D:\modelsim2020.4\LICENSE.TXT"
+}
+if ([string]::IsNullOrWhiteSpace($env:LM_LICENSE_FILE) -and (Test-Path "D:\modelsim2020.4\LICENSE.TXT")) {
+    $env:LM_LICENSE_FILE = "D:\modelsim2020.4\LICENSE.TXT"
+}
 
 $stamp = Get-Date -Format "yyyyMMdd_HHmmss"
 if ([string]::IsNullOrWhiteSpace($Tag)) {
